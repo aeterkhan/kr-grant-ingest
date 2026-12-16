@@ -209,3 +209,14 @@ describe("output assertion and CLI", () => {
     assert.equal(all.announcements[0].llm.extraction, "llm");
   });
 });
+
+import { stripCredentialParams } from "../src/export-dataset.mjs";
+import { test as plainTest } from "node:test";
+import assertStrict from "node:assert/strict";
+
+plainTest("attachment links drop source-issued download tokens but keep the file identifiers", () => {
+  const raw = "https://www.bizinfo.go.kr/cmm/fms/getImageFile.do?atchFileId=FILE_1&fileSn=0&downloadToken=eyJ.abc.def";
+  assertStrict.equal(stripCredentialParams(raw), "https://www.bizinfo.go.kr/cmm/fms/getImageFile.do?atchFileId=FILE_1&fileSn=0");
+  assertStrict.equal(stripCredentialParams("https://example.test/a?token=x&id=1&Signature=y"), "https://example.test/a?id=1");
+  assertStrict.equal(stripCredentialParams("not a url"), null);
+});

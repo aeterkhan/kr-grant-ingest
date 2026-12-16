@@ -152,6 +152,18 @@ export function llmGroupOf(verified) {
   return out;
 }
 
+// Query parameters that carry per-request download credentials issued by the source (e.g. bizinfo's signed
+// `downloadToken`). They are not ours to republish and expire anyway, so they are stripped from public links.
+const CREDENTIAL_PARAMS = /^(downloadtoken|token|access_?token|auth|signature|sig|expires|x-amz-.*)$/i;
+
+/** Remove credential-like query parameters from a URL; returns null when the URL cannot be parsed. */
+export function stripCredentialParams(raw) {
+  let u;
+  try { u = new URL(raw); } catch { return null; }
+  for (const key of [...u.searchParams.keys()]) if (CREDENTIAL_PARAMS.test(key)) u.searchParams.delete(key);
+  return u.toString();
+}
+
 const attachmentsOf = (list) =>
   (Array.isArray(list) ? list : [])
     .flatMap((a) => {
@@ -162,6 +174,8 @@ const attachmentsOf = (list) =>
       }));
     })
     .filter((a) => a.url && /^https?:\/\//i.test(a.url))
+    .map((a) => ({ ...a, url: stripCredentialParams(a.url) }))
+    .filter((a) => a.url)
     .slice(0, 20);
 
 /** One public record. Pure function over a grant (grants.json entry) and its optional verified record. */

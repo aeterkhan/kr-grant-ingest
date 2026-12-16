@@ -37,7 +37,7 @@ addresses, phone numbers, person names and quotes copied from notices are never 
 | `postedAt` | `YYYY-MM-DD` \| null | Publication date |
 | `deadline` | `YYYY-MM-DD` \| null | Application deadline from the source API (null = open-ended or not stated) |
 | `summary` | string \| null | Summary text **provided by the source API**, HTML stripped, contact clauses removed |
-| `attachments` | `{ name, url }[]` | Links to the notice and form files. Files are not redistributed |
+| `attachments` | `{ name, url }[]` | Links to the notice and form files. Files are not redistributed. Source-issued download tokens (e.g. `downloadToken`) are stripped, so a link may need to be opened from `sourceUrl` |
 | `terms` | string | Usage terms of the record's source (see `docs/SOURCES.md`) |
 | `extraction` | `"deterministic"` | Provenance of the fields above: a deterministic field mapping of the source API / feed, no model involved |
 | `conditions` | object (optional) | Parsed conditions, see below. Present when an attachment or detail page was parsed |
