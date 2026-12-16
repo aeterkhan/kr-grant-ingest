@@ -1,0 +1,25 @@
+{
+  "_note": "Hosts this tool may talk to. 'api' = official API endpoints (robots.txt does not apply). 'attachments' = hosts attachment files may be downloaded from (checked by src/lib/ssrf.mjs: https/http only, DNS resolved, private/loopback/link-local/metadata addresses blocked, redirects and size capped). 'detailPages' = per-source detail-page hosts used by python/fetch_detail_pages.py. 'optIn' = hosts of sources that are disabled by default; they are only reachable when the user enables the source (see README, 'Opt-in sources').",
+  "api": [
+    "www.bizinfo.go.kr",
+    "apis.data.go.kr",
+    "api.odcloud.kr"
+  ],
+  "attachments": [
+    "www.bizinfo.go.kr",
+    "bizinfo.go.kr",
+    "ccei.creativekorea.or.kr",
+    "www.kocca.kr",
+    "kocca.kr",
+    "www.k-startup.go.kr",
+    "k-startup.go.kr"
+  ],
+  "detailPages": {
+    "ccei": ["ccei.creativekorea.or.kr"],
+    "kocca": ["www.kocca.kr", "kocca.kr"]
+  },
+  "optIn": {
+    "startuprecipe": ["startuprecipe.co.kr", "www.startuprecipe.co.kr"],
+    "s2bridge": ["s2bridge.com", "api.s2bridge.com"]
+  }
+}

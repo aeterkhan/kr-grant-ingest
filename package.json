@@ -1,0 +1,21 @@
+{
+  "name": "kr-grant-ingest",
+  "version": "0.1.0",
+  "description": "Collect Korean government and startup-support program announcements from public APIs and sites, parse HWP/HWPX/PDF attachments (with OCR) and normalize them to JSON.",
+  "license": "MIT",
+  "type": "module",
+  "private": true,
+  "repository": { "type": "git", "url": "git+https://github.com/aeterkhan/kr-grant-ingest.git" },
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "collect": "node src/ingest.mjs",
+    "parse": "node src/verify-batch.mjs --all --skip-verified",
+    "export": "node src/export-dataset.mjs",
+    "test": "npm run test:node && npm run test:python",
+    "test:node": "node --test tests/*.test.mjs",
+    "test:python": "python3 -m unittest discover -s tests -p 'test_*.py'"
+  },
+  "dependencies": {
+    "@rhwp/core": "0.7.17"
+  }
+}

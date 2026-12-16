@@ -1,0 +1,56 @@
+kr-grant-ingest
+Copyright (c) 2026 Eunpyoung Han. Code licensed under the MIT License (see LICENSE).
+
+This file covers the DATA this tool collects and the third-party software it uses.
+The MIT license applies to the code only. It does not grant any rights to the data.
+
+--------------------------------------------------------------------------------
+1. Data sources and their terms
+--------------------------------------------------------------------------------
+Terms were checked by the maintainer on 2026-12-17 against the pages named below.
+Terms change. Re-check them yourself before relying on this summary. docs/SOURCES.md has the details.
+
+data.go.kr datasets (K-Startup 15125364, Subsidy24 / 보조금24 15113968, SMEs24 / 중소벤처24 15113191)
+  The portal lists the licence scope as "이용허락범위 제한 없음" (no restriction on the licence scope) and free of charge.
+  Records derived from these datasets carry  "terms": "data.go.kr: 이용허락범위 제한 없음".
+  Source: Public Data Portal (https://www.data.go.kr), data provided by each dataset's publishing agency.
+
+bizinfo / 기업마당 open API (https://www.bizinfo.go.kr)
+  The API pages carry no licence marking. The bizinfo membership terms, Article 12 (2), state
+  "사전 승낙 없이 서비스를 이용하여 어떠한 영리행위도 할 수 없습니다"
+  (no profit-making activity using the service without prior consent).
+  Records derived from bizinfo therefore carry  "terms": "bizinfo: non-commercial use only".
+  Do not use bizinfo-derived data commercially without the operator's prior consent.
+
+Attachments (HWP / HWPX / PDF / images)
+  The copyright of announcement files belongs to the issuing agencies, and the portals warn that
+  third-party rights may be included. This project links to attachments and parses them locally for
+  deterministic fields; it does NOT redistribute the files or their full text. The published dataset
+  contains links only.
+
+CCEI, KOCCA, S2Bridge, StartupRecipe
+  No explicit open-data licence was verified. Records carry  "terms": "unverified: ...". S2Bridge and
+  StartupRecipe are disabled by default; enabling them is your decision and responsibility (see README).
+
+Contact data
+  Announcements name contact persons. The dataset exporter never exports e-mail addresses, phone numbers or
+  person names; only the organisation name of the contact block is kept.
+
+--------------------------------------------------------------------------------
+2. Third-party software
+--------------------------------------------------------------------------------
+@rhwp/core 0.7.17 (npm, MIT License, Copyright (c) 2025-2026 Edward Kim; https://github.com/edwardkim/rhwp)
+  HWP / HWPX parsing (Rust compiled to WebAssembly). Installed from npm, not vendored.
+
+beautifulsoup4 (pip, MIT License). Optional, used by python/fetch_detail_pages.py. Installed from PyPI, not vendored.
+
+poppler-utils (pdftotext, pdftoppm, pdfinfo): GPL-2.0-or-later.
+  Invoked as separate external programs through subprocess. NOT bundled, linked or redistributed by this repository.
+  Install it from your OS package manager. If you build a container image that includes poppler, the GPL
+  obligations for that image are yours.
+
+tesseract-ocr and the kor / eng language data: Apache-2.0.
+  Invoked as an external program. NOT bundled or redistributed by this repository.
+
+Apple Vision framework (macOS): operating-system component used through a small Swift helper
+  (python/vision_ocr.swift) compiled on the user's machine. Not redistributed.

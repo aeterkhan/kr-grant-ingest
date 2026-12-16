@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+
+# Local secrets
+.env
+.env.*
+!.env.example
+
+# Collected and derived data: never committed to main (the daily workflow publishes the dataset to the `data` branch)
+data/
+cache/
+out/
+extracted/
+verified/
+dataset/
+
+# OS / editor
+.DS_Store
+*.swp

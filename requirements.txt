@@ -1,0 +1,2 @@
+# Only needed for the detail-page crawler (python/fetch_detail_pages.py). Everything else in python/ is standard library.
+beautifulsoup4>=4.12
