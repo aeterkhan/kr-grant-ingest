@@ -49,7 +49,7 @@ const VERIFIED = {
   applicantTypes: ["sme"],
   preconditions: [{ kind: "컨소시엄 구성", text: "컨소시엄을 구성하여", quote: "QUOTE_MARKER", hard: true }],
   guide: { exclusions: ["국세·지방세 체납"], requiredDocs: ["사업계획서"], evalCriteria: ["EVAL_MARKER 30점"], bonusPoints: ["BONUS_MARKER"] },
-  ob: { 자부담: "high", 환수: "high", KPI: "low", 보고: "mid", 락인: "low", 중복: "low" },
+  ob: { a: "high", b: "low" },
   evidence: "EVIDENCE_MARKER",
   extractMeta: { status: "ok", method: "ocr-tesseract" },
   contact: { org: "시험진흥원", dept: "시험팀", phones: ["02-1234-5678"], emails: ["person@example.test"] },

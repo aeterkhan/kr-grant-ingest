@@ -30,10 +30,10 @@ const NOTICE = `2026년 AI 바우처 지원사업 모집 공고
 - 사업계획서 1부
 - 온라인 신청: https://example-agency.or.kr/apply
 □ 문의처
-ㅇ 한국데이터진흥원 데이터지원팀 02-1234-5670, 1357 / ai@kdata.or.kr
+ㅇ 시험데이터진흥원 데이터지원팀 02-1234-5670, 1357 / ai@example-agency.or.kr
 ㅇ Fax. 02-999-8888
 [별지 제1호 서식] 참여 신청서
-성명: 홍길동 010-1234-5678 hong@abc.com
+성명: 홍길동 010-1234-5678 hong@example.test
 `;
 
 test("section split: eligibility, exclusions, funding, evaluation, documents, contact, forms", () => {
@@ -52,15 +52,15 @@ test("section split: eligibility, exclusions, funding, evaluation, documents, co
 test("contact: phones, e-mails, organisation, apply URLs; fax numbers and form examples are excluded", () => {
   const { contact } = parse(NOTICE);
   assert.deepEqual(contact.phones, ["02-1234-5670", "1357"]);
-  assert.deepEqual(contact.emails, ["ai@kdata.or.kr"]);
+  assert.deepEqual(contact.emails, ["ai@example-agency.or.kr"]);
   assert.deepEqual(contact.applyUrls, ["https://example-agency.or.kr/apply"]);
-  assert.equal(contact.org, "한국데이터진흥원");
+  assert.equal(contact.org, "시험데이터진흥원");
   assert.equal(contact.dept, "데이터지원팀");
 });
 
 test("phone normalisation: parentheses, dots, 070, hotlines, max 4, duplicates removed, http apply URLs excluded", () => {
-  const { contact } = parse("문의: 02)6050-3479, (042) 123.4567, 070-4285-0712, 1600-1572, 02-6050-3479, 031-111-2222\n신청: http://insecure.or.kr/apply");
-  assert.deepEqual(contact.phones, ["02-6050-3479", "042-123-4567", "070-4285-0712", "1600-1572"]);
+  const { contact } = parse("문의: 02)5555-0101, (042) 123.4567, 070-5555-0102, 1600-0000, 02-5555-0101, 031-111-2222\n신청: http://insecure.or.kr/apply");
+  assert.deepEqual(contact.phones, ["02-5555-0101", "042-123-4567", "070-5555-0102", "1600-0000"]);
   assert.deepEqual(contact.applyUrls, []);
 });
 
