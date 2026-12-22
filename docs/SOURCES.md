@@ -12,7 +12,7 @@ User-Agent: `kr-grant-ingest/0.1 (+https://github.com/aeterkhan/kr-grant-ingest)
 |---|---|---|---|---|---|---|
 | `bizinfo` | bizinfo (기업마당) support programs | API | `https://www.bizinfo.go.kr/uss/rss/bizinfoApi.do` | `BIZINFO_CRTFC_KEY` | yes (when the key is set) | non-commercial, see below |
 | `bizinfo-event` | bizinfo events / seminars | API | `https://www.bizinfo.go.kr/uss/rss/bizinfoEventApi.do` | `BIZINFO_EVENT_KEY` | yes (when the key is set) | non-commercial, see below |
-| `kstartup` | K-Startup, data.go.kr 15125364 | API | `https://apis.data.go.kr/B552735/kisedKstartupService01/getAnnouncementInformation01` (+ `getBusinessInformation01`) | `DATA_GO_KR_SERVICE_KEY` | yes (when the key is set) | 이용허락범위 제한 없음 |
+| `kstartup` | K-Startup, data.go.kr 15125364 | API | `https://apis.data.go.kr/B552735/kisedKstartupService02/getAnnouncementInformation02` (+ `getBusinessInformation01`) | `DATA_GO_KR_SERVICE_KEY` | yes (when the key is set) | 이용허락범위 제한 없음 |
 | `gov24` | Subsidy24 (보조금24), data.go.kr 15113968 | API | `https://api.odcloud.kr/api/gov24/v3/serviceList` | `DATA_GO_KR_SERVICE_KEY` | yes (when the key is set) | 이용허락범위 제한 없음 |
 | `mss24` | SMEs24 (중소벤처24), data.go.kr 15113191 | API (LINK type) | **your endpoint** from the provider's guide, `MSS24_ENDPOINT` | `DATA_GO_KR_SERVICE_KEY` | yes (only when `MSS24_ENDPOINT` is set) | 이용허락범위 제한 없음 |
 | `ccei` | CCEI integrated board (19 Creative Economy Innovation Centers) | site endpoint | `POST https://ccei.creativekorea.or.kr/service/business_list.json` | none | yes | not verified |

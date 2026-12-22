@@ -159,11 +159,12 @@ async function fetchOdcloudPaged(base, key, { perPage = 100, maxItems, extra = {
 
 // ----------------------------------------------
 // Source: K-Startup / Korea Institute of Startup & Entrepreneurship Development (data.go.kr 15125364).
-//   Base: apis.data.go.kr/B552735/kisedKstartupService01: announcements + integrated announcements.
+//   Base: apis.data.go.kr/B552735/kisedKstartupService02: announcements + integrated-program overviews.
+//   (The portal moved to the 02 operations in 2026; keys issued for 15125364 are rejected by the 01 paths.)
 // ----------------------------------------------
 async function fetchKStartup(env, count) {
-  const announce = env.KSTARTUP_ENDPOINT || "https://apis.data.go.kr/B552735/kisedKstartupService01/getAnnouncementInformation01";
-  const integrated = "https://apis.data.go.kr/B552735/kisedKstartupService01/getBusinessInformation01";
+  const announce = env.KSTARTUP_ENDPOINT || "https://apis.data.go.kr/B552735/kisedKstartupService02/getAnnouncementInformation02";
+  const integrated = env.KSTARTUP_BIZ_ENDPOINT || "https://apis.data.go.kr/B552735/kisedKstartupService02/getBusinessInformation02";
   const key = env.DATA_GO_KR_SERVICE_KEY;
   const ann = await fetchOdcloudPaged(announce, key, { maxItems: count, label: "K-Startup announcements" });
   let biz = [];
@@ -175,6 +176,25 @@ async function fetchKStartup(env, count) {
 
 /** @returns {CanonicalGrant} K-Startup announcement / integrated announcement mapping */
 export function normalizeKStartup(it) {
+  // getBusinessInformation02 rows describe a whole support program (no announcement number / dates).
+  if (it.pbanc_sn == null && it.supt_biz_titl_nm) {
+    return {
+      id: `kstartup:biz:${it.biz_yr ?? ""}:${it.supt_biz_titl_nm}`,
+      source: "kstartup",
+      sourceUrl: it.detl_pg_url ?? null,
+      title: it.supt_biz_titl_nm,
+      org: null,
+      category: it.biz_category_cd ?? null,
+      region: null,
+      target: stripHtml(it.biz_supt_trgt_info),
+      kind: "program",
+      deadline: null,
+      postedAt: null,
+      summary: stripHtml(it.supt_biz_intrd_info),
+      attachments: [],
+      raw: it,
+    };
+  }
   const id = it.pbanc_sn ?? it.id ?? it.biz_pbanc_nm ?? JSON.stringify(it).slice(0, 40);
   return {
     id: `kstartup:${id}`,

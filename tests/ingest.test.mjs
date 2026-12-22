@@ -76,3 +76,16 @@ describe("source planning", () => {
     assert.deepEqual(Object.entries(SOURCES).filter(([, v]) => v.optIn).map(([k]) => k), ["s2bridge", "startuprecipe"]);
   });
 });
+
+import { normalizeKStartup as normKs } from "../src/ingest.mjs";
+import { test as ksTest } from "node:test";
+import ksAssert from "node:assert/strict";
+
+ksTest("K-Startup getBusinessInformation02 program rows get a title, target and summary", () => {
+  const g = normKs({ biz_yr: "2026", supt_biz_titl_nm: "예비창업패키지", biz_supt_trgt_info: "<p>예비창업자</p>", supt_biz_intrd_info: "사업화 자금 지원", detl_pg_url: "https://www.k-startup.go.kr/x", biz_category_cd: "cmrczn_Tab1" });
+  ksAssert.equal(g.id, "kstartup:biz:2026:예비창업패키지");
+  ksAssert.equal(g.title, "예비창업패키지");
+  ksAssert.equal(g.target, "예비창업자");
+  ksAssert.equal(g.summary, "사업화 자금 지원");
+  ksAssert.equal(g.kind, "program");
+});
