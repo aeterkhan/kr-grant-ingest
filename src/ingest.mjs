@@ -58,12 +58,25 @@ function attachmentsOf(...pairs) {
 // ----------------------------------------------
 const BIZINFO_BASE = "https://www.bizinfo.go.kr";
 
+/** fetch() with a few retries on network errors and 5xx (official APIs drop connections from CI runners now and then). */
+async function fetchRetry(url, opts, tries = 3) {
+  for (let i = 1; ; i++) {
+    try {
+      const res = await fetch(url, opts);
+      if (res.status < 500 || i >= tries) return res;
+    } catch (e) {
+      if (i >= tries) throw e;
+    }
+    await sleep(2000 * i);
+  }
+}
+
 async function fetchBizinfo(env, count) {
   const url = new URL(`${BIZINFO_BASE}/uss/rss/bizinfoApi.do`);
   url.searchParams.set("crtfcKey", env.BIZINFO_CRTFC_KEY);
   url.searchParams.set("dataType", "json");
   url.searchParams.set("searchCnt", String(count));
-  const res = await fetch(url, { headers: UA });
+  const res = await fetchRetry(url, { headers: UA });
   const json = await res.json().catch(() => ({}));
   if (json.reqErr) throw new Error(`bizinfo authentication error: ${json.reqErr} (check BIZINFO_CRTFC_KEY)`);
   const items = json.jsonArray ?? json.items ?? json.item ?? (Array.isArray(json) ? json : []);
@@ -102,7 +115,7 @@ async function fetchBizinfoEvent(env, count) {
   url.searchParams.set("crtfcKey", env.BIZINFO_EVENT_KEY);
   url.searchParams.set("dataType", "json");
   url.searchParams.set("searchCnt", String(count));
-  const res = await fetch(url, { headers: UA });
+  const res = await fetchRetry(url, { headers: UA });
   const json = await res.json().catch(() => ({}));
   if (json.reqErr) throw new Error(`bizinfo event authentication error: ${json.reqErr} (check BIZINFO_EVENT_KEY)`);
   const items = json.jsonArray ?? json.items ?? json.item ?? (Array.isArray(json) ? json : []);
@@ -143,7 +156,7 @@ async function fetchOdcloudPaged(base, key, { perPage = 100, maxItems, extra = {
     url.searchParams.set("perPage", String(perPage));
     url.searchParams.set("returnType", "json");
     for (const [k, v] of Object.entries(extra)) url.searchParams.set(k, String(v));
-    const res = await fetch(url, { headers: UA });
+    const res = await fetchRetry(url, { headers: UA });
     const text = await res.text();
     let json;
     try { json = JSON.parse(text); } catch { throw new Error(`${label}: non-JSON response (check endpoint / key activation)`); }

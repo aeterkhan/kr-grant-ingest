@@ -362,6 +362,7 @@ async function main() {
   let ids = targets ?? [];
   if (targets) { /* an explicit list wins over scope options such as --all */ }
   else if (argv.includes("--all")) ids = grants.filter((g) => pickNotice(g) != null || CRAWLABLE.has(g.source)).map((g) => g.id);
+  if (!ids.length && !targets && argv.includes("--all")) { console.log("nothing to parse: no announcement in this run has an attachment or a crawlable detail page"); process.exit(0); }
   if (!ids.length) { console.error("no targets. Pass --all, <id>, --id=... or --ids-file=..."); process.exit(1); }
 
   // An existing file does not mean "skip": a minimal record that only holds LLM output (verifiedFrom=null, verified=false) still needs attachment parsing.
