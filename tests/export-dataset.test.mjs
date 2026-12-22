@@ -220,3 +220,15 @@ plainTest("attachment links drop source-issued download tokens but keep the file
   assertStrict.equal(stripCredentialParams("https://example.test/a?token=x&id=1&Signature=y"), "https://example.test/a?id=1");
   assertStrict.equal(stripCredentialParams("not a url"), null);
 });
+
+import { carryForward } from "../src/export-dataset.mjs";
+plainTest("a source that failed in this run is carried from the previous snapshot; others are not duplicated", () => {
+  const cur = { count: 1, bySource: { gov24: 1 }, terms: {}, announcements: [{ id: "gov24:1", source: "gov24" }] };
+  const prev = { generatedAt: "2026-12-21T00:00:00Z", bySource: { gov24: 1, bizinfo: 2 }, announcements: [
+    { id: "gov24:old", source: "gov24" }, { id: "bizinfo:1", source: "bizinfo" }, { id: "bizinfo:2", source: "bizinfo" }] };
+  const out = carryForward(cur, prev, ["bizinfo", "gov24", "kstartup"]);
+  assertStrict.deepEqual(out.bySource, { bizinfo: 2, gov24: 1 });
+  assertStrict.deepEqual(out.carriedSources, { bizinfo: "2026-12-21T00:00:00Z" });
+  assertStrict.equal(out.count, 3);
+  assertStrict.equal(carryForward(cur, null, ["bizinfo"]), cur);
+});

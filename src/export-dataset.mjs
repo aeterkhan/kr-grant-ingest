@@ -232,6 +232,36 @@ export function buildDataset(input, readVerified, { includeLlm = false, sources 
   };
 }
 
+/**
+ * Carry forward the records of sources that failed in this run (0 records now) from the previous published dataset,
+ * so a temporary outage of one API does not wipe that source from the public snapshot. Pure function.
+ * `expected` lists the sources this run tried; only those are carried.
+ */
+export function carryForward(dataset, previous, expected) {
+  if (!previous || !Array.isArray(previous.announcements)) return dataset;
+  const carried = {};
+  const extra = [];
+  for (const source of expected) {
+    if (dataset.bySource[source]) continue;
+    const old = previous.announcements.filter((r) => r?.source === source);
+    if (!old.length) continue;
+    extra.push(...old);
+    carried[source] = previous.generatedAt ?? null;
+  }
+  if (!extra.length) return dataset;
+  const announcements = [...dataset.announcements, ...extra].sort((a, b) => a.id.localeCompare(b.id));
+  const bySource = {};
+  for (const r of announcements) bySource[r.source] = (bySource[r.source] ?? 0) + 1;
+  return {
+    ...dataset,
+    count: announcements.length,
+    bySource,
+    terms: Object.fromEntries(Object.keys(bySource).map((s) => [s, TERMS[s] ?? "unverified: see docs/SOURCES.md"])),
+    carriedSources: carried,
+    announcements,
+  };
+}
+
 /** Output assertion: no e-mail address or phone number may remain in any exported value (URLs are skipped: ids and paths there are not contact data). */
 export function assertNoContactData(dataset) {
   const walk = (value, key) => {
@@ -275,7 +305,15 @@ function main() {
   const readVerified = (id) => {
     try { return JSON.parse(readFileSync(`${paths.verified}/${safeId(id)}.json`, "utf8")); } catch { return null; }
   };
-  const dataset = buildDataset(input, readVerified, { includeLlm, sources });
+  let dataset = buildDataset(input, readVerified, { includeLlm, sources });
+  const carryFrom = argValue(argv, "carry-from");
+  if (carryFrom && existsSync(carryFrom)) {
+    let previous = null;
+    try { previous = JSON.parse(readFileSync(carryFrom, "utf8")); } catch { console.log(`  (carry-from ignored: ${carryFrom} is not valid JSON)`); }
+    const expected = sources ?? Object.keys(previous?.bySource ?? {});
+    dataset = carryForward(dataset, previous, expected);
+    for (const [s, at] of Object.entries(dataset.carriedSources ?? {})) console.log(`  carried ${s} from the previous snapshot (${at})`);
+  }
   assertNoContactData(dataset);
 
   mkdirSync(`${paths.datasetDir}/by-source`, { recursive: true });

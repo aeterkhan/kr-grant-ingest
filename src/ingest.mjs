@@ -375,7 +375,7 @@ async function main() {
       all.push(...got);
       log(`ok  ${slug}: ${got.length}`);
     } catch (e) {
-      log(`ERR ${slug}: ${String(e?.message ?? e)}`);
+      log(`ERR ${slug}: ${String(e?.message ?? e)}${e?.cause ? ` (${e.cause.code ?? e.cause.message ?? e.cause})` : ""}`);
     }
   }
 

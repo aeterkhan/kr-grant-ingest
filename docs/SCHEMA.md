@@ -16,6 +16,7 @@ addresses, phone numbers, person names and quotes copied from notices are never 
   "includesLlmFields": false,                   // true only when the exporter ran with --include-llm
   "count": 1234,
   "bySource": { "bizinfo": 900, "kstartup": 334 },
+  "carriedSources": { "bizinfo": "2026-12-21T21:30:00Z" }, // optional: sources whose API failed this run, copied from the snapshot of that time
   "terms": { "bizinfo": "bizinfo: non-commercial use only", "kstartup": "data.go.kr: 이용허락범위 제한 없음" },
   "announcements": [ /* records, sorted by id */ ]
 }

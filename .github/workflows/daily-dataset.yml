@@ -104,9 +104,17 @@ jobs:
           export PATH="$PWD/.venv/bin:$PATH"
           node src/verify-batch.mjs --all --skip-verified --limit="$VERIFY_LIMIT"
 
+      # A source whose API failed in this run keeps its records from the previous snapshot (marked in carriedSources).
+      - name: Fetch previous snapshot
+        if: steps.gate.outputs.run == 'true'
+        run: |
+          if git fetch --quiet --depth=1 origin data 2>/dev/null; then
+            git show FETCH_HEAD:announcements.json > previous.json 2>/dev/null || rm -f previous.json
+          fi
+
       - name: Export dataset (deterministic fields only)
         if: steps.gate.outputs.run == 'true'
-        run: node src/export-dataset.mjs
+        run: node src/export-dataset.mjs --carry-from=previous.json
 
       - name: Upload dataset
         if: steps.gate.outputs.run == 'true'
