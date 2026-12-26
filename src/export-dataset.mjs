@@ -292,6 +292,13 @@ ${Object.entries(dataset.terms).map(([s, t]) => `- ${s}: ${t}`).join("\n")}
 See docs/SCHEMA.md and docs/SOURCES.md in the code repository for details.
 `;
 
+/** GitHub Actions annotations for sources whose records are older than this run. */
+export function staleSourceWarnings(carriedSources = {}) {
+  return Object.entries(carriedSources).map(
+    ([source, at]) => `::warning title=Stale source::${source} was not collected in this run; records come from the snapshot of ${at ?? "an unknown time"}.`,
+  );
+}
+
 function main() {
   const argv = process.argv.slice(2);
   const paths = resolvePaths({ argv });
@@ -313,6 +320,7 @@ function main() {
     const expected = sources ?? Object.keys(previous?.bySource ?? {});
     dataset = carryForward(dataset, previous, expected);
     for (const [s, at] of Object.entries(dataset.carriedSources ?? {})) console.log(`  carried ${s} from the previous snapshot (${at})`);
+    if (process.env.GITHUB_ACTIONS === "true") for (const w of staleSourceWarnings(dataset.carriedSources)) console.log(w);
   }
   assertNoContactData(dataset);
 

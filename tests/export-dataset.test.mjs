@@ -232,3 +232,13 @@ plainTest("a source that failed in this run is carried from the previous snapsho
   assertStrict.equal(out.count, 3);
   assertStrict.equal(carryForward(cur, null, ["bizinfo"]), cur);
 });
+
+import { staleSourceWarnings } from "../src/export-dataset.mjs";
+import { test as staleTest } from "node:test";
+import staleAssert from "node:assert/strict";
+
+staleTest("carried sources produce one warning annotation each", () => {
+  staleAssert.deepEqual(staleSourceWarnings({}), []);
+  const [w] = staleSourceWarnings({ bizinfo: "2026-01-01T00:00:00.000Z" });
+  staleAssert.match(w, /^::warning title=Stale source::bizinfo .*2026-01-01T00:00:00\.000Z/);
+});
