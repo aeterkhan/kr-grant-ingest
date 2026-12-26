@@ -51,7 +51,7 @@ jobs:
             echo "run=true" >> "$GITHUB_OUTPUT"
           fi
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         if: steps.gate.outputs.run == 'true'
 
       - name: Install system packages
@@ -60,10 +60,10 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends poppler-utils tesseract-ocr tesseract-ocr-kor python3 python3-pip python3-venv
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         if: steps.gate.outputs.run == 'true'
         with:
-          node-version: 20
+          node-version: 24
           cache: npm
 
       - name: Install dependencies
@@ -76,7 +76,7 @@ jobs:
       # Parsed conditions of earlier runs, so the per-run parse limit still converges over several runs.
       - name: Restore parsed records
         if: steps.gate.outputs.run == 'true'
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: data/verified
           key: verified-${{ github.run_id }}
@@ -118,7 +118,7 @@ jobs:
 
       - name: Upload dataset
         if: steps.gate.outputs.run == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: dataset
           path: dataset/
@@ -134,12 +134,12 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: dataset
           path: dataset
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           path: repo
           fetch-depth: 1
