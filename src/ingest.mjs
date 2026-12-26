@@ -187,6 +187,13 @@ async function fetchKStartup(env, count) {
   return [...ann, ...biz].map(normalizeKStartup);
 }
 
+/** K-Startup program rows give links without a scheme ("www.k-startup.go.kr/..."). */
+function withScheme(u) {
+  const s = String(u ?? "").trim();
+  if (!s) return null;
+  return /^https?:\/\//i.test(s) ? s : `https://${s.replace(/^\/+/, "")}`;
+}
+
 /** @returns {CanonicalGrant} K-Startup announcement / integrated announcement mapping */
 export function normalizeKStartup(it) {
   // getBusinessInformation02 rows describe a whole support program (no announcement number / dates).
@@ -194,7 +201,7 @@ export function normalizeKStartup(it) {
     return {
       id: `kstartup:biz:${it.biz_yr ?? ""}:${it.supt_biz_titl_nm}`,
       source: "kstartup",
-      sourceUrl: it.detl_pg_url ?? null,
+      sourceUrl: withScheme(it.detl_pg_url),
       title: it.supt_biz_titl_nm,
       org: null,
       category: it.biz_category_cd ?? null,
