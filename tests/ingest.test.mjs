@@ -89,3 +89,10 @@ ksTest("K-Startup getBusinessInformation02 program rows get a title, target and 
   ksAssert.equal(g.summary, "사업화 자금 지원");
   ksAssert.equal(g.kind, "program");
 });
+
+ksTest("K-Startup program rows get a scheme on their link", () => {
+  const row = { biz_yr: "2026", supt_biz_titl_nm: "P" };
+  ksAssert.equal(normKs({ ...row, detl_pg_url: "www.k-startup.go.kr/a?id=1" }).sourceUrl, "https://www.k-startup.go.kr/a?id=1");
+  ksAssert.equal(normKs({ ...row, detl_pg_url: "http://example.org/a" }).sourceUrl, "http://example.org/a");
+  ksAssert.equal(normKs({ ...row, detl_pg_url: " " }).sourceUrl, null);
+});
