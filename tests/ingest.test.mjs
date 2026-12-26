@@ -83,7 +83,7 @@ import ksAssert from "node:assert/strict";
 
 ksTest("K-Startup getBusinessInformation02 program rows get a title, target and summary", () => {
   const g = normKs({ biz_yr: "2026", supt_biz_titl_nm: "예비창업패키지", biz_supt_trgt_info: "<p>예비창업자</p>", supt_biz_intrd_info: "사업화 자금 지원", detl_pg_url: "https://www.k-startup.go.kr/x", biz_category_cd: "cmrczn_Tab1" });
-  ksAssert.equal(g.id, "kstartup:biz:2026:예비창업패키지");
+  ksAssert.match(g.id, /^kstartup:biz:2026:[0-9a-f]{12}$/);
   ksAssert.equal(g.title, "예비창업패키지");
   ksAssert.equal(g.target, "예비창업자");
   ksAssert.equal(g.summary, "사업화 자금 지원");
@@ -101,4 +101,16 @@ ksTest("K-Startup program rows do not publish the internal category code", () =>
   const g = normKs({ biz_yr: "2026", supt_biz_titl_nm: "P", biz_category_cd: "cmrczn_Tab3" });
   ksAssert.equal(g.category, null);
   ksAssert.equal(g.raw.biz_category_cd, "cmrczn_Tab3");
+});
+
+ksTest("K-Startup program row ids stay distinct after safeId()", async () => {
+  const { safeId } = await import("../src/verified-store.mjs");
+  const link = (n) => `www.k-startup.go.kr/web/contents/webGLOBAL.do?id=${n}&page=1`;
+  const a = normKs({ biz_yr: "2026", supt_biz_titl_nm: "가나다", detl_pg_url: link(101) });
+  const b = normKs({ biz_yr: "2026", supt_biz_titl_nm: "라마바", detl_pg_url: link(102) });
+  ksAssert.equal(a.id, "kstartup:biz:2026:101");
+  ksAssert.notEqual(safeId(a.id), safeId(b.id));
+  const c = normKs({ biz_yr: "2026", supt_biz_titl_nm: "가나다" });
+  const d = normKs({ biz_yr: "2026", supt_biz_titl_nm: "라마바" });
+  ksAssert.notEqual(safeId(c.id), safeId(d.id));
 });
