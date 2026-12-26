@@ -13,6 +13,7 @@
 // Output: <data-dir>/grants.json  ({ collectedAt, count, grants: CanonicalGrant[] }). Node 20+ (global fetch).
 // Keys are read from the environment or from a local .env file (see .env.example). Nothing is ever printed.
 
+import { createHash } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -198,8 +199,11 @@ function withScheme(u) {
 export function normalizeKStartup(it) {
   // getBusinessInformation02 rows describe a whole support program (no announcement number / dates).
   if (it.pbanc_sn == null && it.supt_biz_titl_nm) {
+    // The id must stay ASCII: it becomes a file name through safeId(), where every Korean character turns into "_".
+    const key = withScheme(it.detl_pg_url)?.match(/[?&]id=(\d+)/)?.[1]
+      ?? createHash("sha256").update(it.supt_biz_titl_nm.trim()).digest("hex").slice(0, 12);
     return {
-      id: `kstartup:biz:${it.biz_yr ?? ""}:${it.supt_biz_titl_nm}`,
+      id: `kstartup:biz:${it.biz_yr ?? ""}:${key}`,
       source: "kstartup",
       sourceUrl: withScheme(it.detl_pg_url),
       title: it.supt_biz_titl_nm,
