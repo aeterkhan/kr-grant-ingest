@@ -96,3 +96,9 @@ ksTest("K-Startup program rows get a scheme on their link", () => {
   ksAssert.equal(normKs({ ...row, detl_pg_url: "http://example.org/a" }).sourceUrl, "http://example.org/a");
   ksAssert.equal(normKs({ ...row, detl_pg_url: " " }).sourceUrl, null);
 });
+
+ksTest("K-Startup program rows do not publish the internal category code", () => {
+  const g = normKs({ biz_yr: "2026", supt_biz_titl_nm: "P", biz_category_cd: "cmrczn_Tab3" });
+  ksAssert.equal(g.category, null);
+  ksAssert.equal(g.raw.biz_category_cd, "cmrczn_Tab3");
+});

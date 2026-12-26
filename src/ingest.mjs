@@ -204,7 +204,7 @@ export function normalizeKStartup(it) {
       sourceUrl: withScheme(it.detl_pg_url),
       title: it.supt_biz_titl_nm,
       org: null,
-      category: it.biz_category_cd ?? null,
+      category: null, // biz_category_cd is a portal-internal code such as "cmrczn_Tab3"; kept in raw only
       region: null,
       target: stripHtml(it.biz_supt_trgt_info),
       kind: "program",
